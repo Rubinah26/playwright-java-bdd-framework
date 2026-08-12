@@ -1,0 +1,30 @@
+target/
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# Local Temporary Playwright Directories
+/C:/PlaywrightTemp/
+C:\PlaywrightTemp
+temp/
+*.log
+
+### IntelliJ IDEA ###
+.idea/
+*.iws
+*.iml
+*.ipr
+
+### Eclipse ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### VS Code ###
+.vscode/
+
+### Mac OS ###
+.DS_Store
