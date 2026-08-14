@@ -11,36 +11,64 @@ public class PlaywrightFactory {
     private static Page page;
 
     public static void initBrowser() {
-        // Force temporary artifacts to write to a dedicated local directory
-        String tempDir = System.getProperty("user.dir") + File.separator + "target" + File.separator + "temp";
+
+        // Create temporary directory for Playwright
+        String tempDir = System.getProperty("user.dir")
+                + File.separator + "target"
+                + File.separator + "temp";
+
         new File(tempDir).mkdirs();
         System.setProperty("java.io.tmpdir", tempDir);
 
+        // Load configuration
         ConfigReader.loadProperties();
 
+        // Get browser from config.properties
         String browserName = ConfigReader.getProperty("browser");
-        if (browserName == null) {
+
+        if (browserName == null || browserName.isEmpty()) {
             browserName = "chromium";
         }
 
+        // Start Playwright
         playwright = Playwright.create();
 
+        // Open selected browser
         if ("firefox".equalsIgnoreCase(browserName)) {
-            browser = playwright.firefox().launch(new BrowserType.LaunchOptions().setHeadless(false));
+
+            browser = playwright.firefox().launch(
+                    new BrowserType.LaunchOptions().setHeadless(false)
+            );
+
         } else if ("webkit".equalsIgnoreCase(browserName)) {
-            browser = playwright.webkit().launch(new BrowserType.LaunchOptions().setHeadless(false));
+
+            browser = playwright.webkit().launch(
+                    new BrowserType.LaunchOptions().setHeadless(false)
+            );
+
         } else {
-            browser = playwright.chromium().launch(new BrowserType.LaunchOptions().setHeadless(false));
+
+            browser = playwright.chromium().launch(
+                    new BrowserType.LaunchOptions().setHeadless(false)
+            );
         }
 
+        // Create browser context and page
         context = browser.newContext();
         page = context.newPage();
 
+        // Get URL from config.properties
         String appUrl = ConfigReader.getProperty("url");
+
+        // Print URL so we can verify what is being read
+        System.out.println("URL FROM CONFIG = " + appUrl);
+
+        // If URL is missing, use Google
         if (appUrl == null || appUrl.isEmpty()) {
-            appUrl = "https://www.saucedemo.com";
+            appUrl = "https://www.google.com";
         }
 
+        // Open application
         page.navigate(appUrl);
     }
 
@@ -49,27 +77,25 @@ public class PlaywrightFactory {
     }
 
     public static void closeBrowser() {
+
         if (page != null) {
             page.close();
             page = null;
         }
+
         if (context != null) {
             context.close();
             context = null;
         }
+
         if (browser != null) {
             browser.close();
             browser = null;
         }
+
         if (playwright != null) {
             playwright.close();
             playwright = null;
         }
     }
 }
-// The PlaywrightFactory is responsible for creating and managing the Playwright browser.
-//
-//Instead of opening the browser separately in every test, we keep the browser setup in one place.
-// Later, our test classes can simply call the factory and get the Page object.
-//
-//This makes the framework reusable and easier to maintain
